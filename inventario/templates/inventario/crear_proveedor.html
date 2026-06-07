@@ -1,0 +1,213 @@
+{% extends 'inventario/base.html' %}
+
+{% block title %}GamerStore - Crear Proveedor{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-md-10">
+
+        <div class="mb-4">
+            <a href="{% url 'lista_proveedores' %}" class="text-info text-decoration-none d-inline-flex align-items-center gap-1">
+                <i class="bi bi-arrow-left"></i> Volver a proveedores
+            </a>
+        </div>
+
+        <div class="cyber-card glow-cyan">
+            <h3 class="text-white border-bottom border-secondary border-opacity-25 pb-3 mb-4">
+                <i class="bi bi-truck text-info me-2"></i>{{ titulo|default:"Crear Proveedor" }}
+            </h3>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-cyber-danger">
+                        {% for error in form.non_field_errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="row">
+                    {% for field in form %}
+                        {% if field.name == 'productos' %}
+                            <div class="col-12 mb-3">
+                                <label class="form-label">{{ field.label }}</label>
+
+                                <div class="product-search-wrapper">
+                                    <div class="d-flex align-items-center gap-2 mb-2">
+                                        <i class="bi bi-search text-info"></i>
+                                        <input type="text"
+                                               id="producto-search"
+                                               class="form-control"
+                                               placeholder="Buscar producto por nombre..."
+                                               autocomplete="off">
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                        <small class="text-secondary">
+                                            Mostrando <span id="producto-counter" class="text-info fw-bold">0</span> de <span id="producto-total" class="text-info fw-bold">0</span> productos
+                                        </small>
+                                        <div class="btn-group btn-group-sm">
+                                            <button type="button" class="btn btn-cyber btn-cyber-cyan" id="btn-select-visible" title="Marcar todos los productos visibles">
+                                                <i class="bi bi-check-all"></i> Seleccionar visibles
+                                            </button>
+                                            <button type="button" class="btn btn-cyber btn-cyber-secondary" id="btn-clear-visible" title="Desmarcar todos los productos visibles">
+                                                <i class="bi bi-x-lg"></i> Limpiar visibles
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {{ field }}
+
+                                {% if field.help_text %}
+                                    <small class="form-text text-secondary d-block mt-1" style="font-size: 0.8rem;">
+                                        {{ field.help_text }}
+                                    </small>
+                                {% endif %}
+
+                                {% for error in field.errors %}
+                                    <div class="text-danger mt-1" style="font-size: 0.85rem;">
+                                        <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="{% if field.name == 'direccion' %}col-12{% else %}col-md-6{% endif %} mb-3">
+                                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+
+                                {% if field.help_text %}
+                                    <small class="form-text text-secondary d-block mt-1" style="font-size: 0.8rem;">
+                                        {{ field.help_text }}
+                                    </small>
+                                {% endif %}
+
+                                {% for error in field.errors %}
+                                    <div class="text-danger mt-1" style="font-size: 0.85rem;">
+                                        <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top border-secondary border-opacity-25">
+                    <a href="{% url 'lista_proveedores' %}" class="btn btn-cyber btn-cyber-secondary">
+                        Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-cyber btn-cyber-green">
+                        <i class="bi bi-check-lg me-1"></i> Guardar Proveedor
+                    </button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('producto-search');
+    const counterEl = document.getElementById('producto-counter');
+    const totalEl = document.getElementById('producto-total');
+    const container = document.getElementById('id_productos');
+
+    if (!searchInput || !container) {
+        console.warn('Product search: searchInput or container not found',
+            {searchInput: !!searchInput, container: !!container});
+        return;
+    }
+
+    const items = Array.from(container.querySelectorAll(':scope > div'));
+    if (items.length === 0) {
+        console.warn('Product search: no items found in container');
+        return;
+    }
+
+    const total = items.length;
+    totalEl.textContent = total;
+
+    const grupos = {};
+    items.forEach(item => {
+        const input = item.querySelector('input[type=checkbox]');
+        if (!input) return;
+        const catId = input.dataset.categoriaId || '0';
+        const catNombre = input.dataset.categoriaNombre || 'Otros';
+        if (!grupos[catId]) grupos[catId] = { nombre: catNombre, items: [] };
+        grupos[catId].items.push(item);
+    });
+
+    const fragment = document.createDocumentFragment();
+    Object.entries(grupos).forEach(([catId, grupo]) => {
+        const details = document.createElement('details');
+        details.className = 'product-category-group';
+        details.setAttribute('data-cat-id', catId);
+        details.open = true;
+
+        const summary = document.createElement('summary');
+        summary.innerHTML = '<i class="bi bi-folder-fill"></i> <strong>' + grupo.nombre + '</strong> <span class="badge-group-count">' + grupo.items.length + '</span>';
+        details.appendChild(summary);
+
+        grupo.items.forEach(item => item.classList.add('producto-item'));
+
+        const innerUl = document.createElement('ul');
+        innerUl.className = 'producto-list';
+        grupo.items.forEach(item => innerUl.appendChild(item));
+        details.appendChild(innerUl);
+
+        fragment.appendChild(details);
+    });
+    container.replaceWith(fragment);
+
+    function filtrar() {
+        const q = searchInput.value.toLowerCase().trim();
+        let visible = 0;
+        document.querySelectorAll('.product-category-group').forEach(group => {
+            const items = group.querySelectorAll('.producto-item');
+            let groupVisible = 0;
+            items.forEach(item => {
+                const input = item.querySelector('input');
+                const nombre = input.dataset.productoNombre || '';
+                const match = !q || nombre.includes(q);
+                item.style.display = match ? '' : 'none';
+                if (match) groupVisible++;
+            });
+            visible += groupVisible;
+            group.style.display = groupVisible > 0 ? '' : 'none';
+            if (q) {
+                group.open = groupVisible > 0;
+            }
+            const badge = group.querySelector('.badge-group-count');
+            if (badge) {
+                badge.textContent = q ? (groupVisible + ' / ' + items.length) : items.length;
+            }
+        });
+        counterEl.textContent = visible;
+    }
+
+    searchInput.addEventListener('input', filtrar);
+
+    document.getElementById('btn-select-visible').addEventListener('click', function() {
+        document.querySelectorAll('.producto-item').forEach(item => {
+            if (item.style.display !== 'none') {
+                item.querySelector('input').checked = true;
+            }
+        });
+    });
+
+    document.getElementById('btn-clear-visible').addEventListener('click', function() {
+        document.querySelectorAll('.producto-item').forEach(item => {
+            if (item.style.display !== 'none') {
+                item.querySelector('input').checked = false;
+            }
+        });
+    });
+
+    filtrar();
+});
+</script>
+{% endblock %}

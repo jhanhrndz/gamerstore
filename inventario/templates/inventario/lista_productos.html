@@ -1,0 +1,135 @@
+{% extends 'inventario/base.html' %}
+
+{% block title %}GamerStore - Inventario de Productos{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1 text-white">Catálogo de Productos</h2>
+        <p class="text-secondary mb-0">Gestión de stock, precios y categorías del inventario gamer.</p>
+    </div>
+    <div>
+        <a href="{% url 'crear_producto' %}" class="btn btn-cyber btn-cyber-green">
+            <i class="bi bi-plus-lg me-1"></i> Agregar Producto
+        </a>
+    </div>
+</div>
+
+<!-- Search and Filters Panel -->
+<div class="cyber-card mb-4">
+    <form method="GET" class="row g-3">
+        <!-- Search Keyword -->
+        <div class="col-md-5">
+            <label for="buscar" class="form-label">Buscar por nombre</label>
+            <div class="input-group">
+                <span class="input-group-text bg-dark border-secondary text-secondary"><i class="bi bi-search"></i></span>
+                <input
+                    type="text"
+                    id="buscar"
+                    name="buscar"
+                    class="form-control"
+                    placeholder="Teclado, tarjeta gráfica, mouse..."
+                    value="{{ request.GET.buscar|default:'' }}"
+                >
+            </div>
+        </div>
+
+        <!-- Category Filter -->
+        <div class="col-md-4">
+            <label for="categoria" class="form-label">Filtrar por Categoría</label>
+            <select name="categoria" id="categoria" class="form-select">
+                <option value="">Todas las categorías</option>
+                {% for cat in categories|default:categorias %}
+                <option value="{{ cat.id }}" {% if request.GET.categoria|add:"0" == cat.id %}selected{% endif %}>
+                    {{ cat.nombre }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Search Actions -->
+        <div class="col-md-3 d-flex align-items-end gap-2">
+            <button type="submit" class="btn btn-cyber btn-cyber-cyan w-100">
+                <i class="bi bi-funnel-fill me-1"></i> Filtrar
+            </button>
+            {% if request.GET.buscar or request.GET.categoria %}
+            <a href="{% url 'lista_productos' %}" class="btn btn-cyber btn-cyber-secondary">
+                Limpiar
+            </a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+<!-- Products Table -->
+<div class="cyber-table-container">
+    <table class="cyber-table">
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Categoría</th>
+                <th class="text-end">Precio</th>
+                <th class="text-center">Stock Actual</th>
+                <th class="text-center">Stock Mínimo</th>
+                <th class="text-center">Estado</th>
+                <th class="text-end" style="width: 150px;">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for producto in productos %}
+            <tr>
+                <td>
+                    <span class="fw-bold text-white fs-6">{{ producto.nombre }}</span>
+                    {% if producto.descripcion %}
+                    <small class="d-block text-secondary text-truncate" style="max-width: 300px;">
+                        {{ producto.descripcion }}
+                    </small>
+                    {% endif %}
+                </td>
+                <td>
+                    <span class="badge badge-cyber badge-cyber-cyan">
+                        {% if producto.categoria.icono %}<i class="bi {{ producto.categoria.icono }} me-1"></i>{% endif %}
+                        {{ producto.categoria.nombre }}
+                    </span>
+                </td>
+                <td class="text-end fw-bold text-white">
+                    ${{ producto.precio }}
+                </td>
+                <td class="text-center">
+                    <span class="fw-bold {% if producto.bajo_stock %}text-danger{% else %}text-success{% endif %}">
+                        {{ producto.stock }}
+                    </span>
+                </td>
+                <td class="text-center text-secondary">
+                    {{ producto.stock_minimo }}
+                </td>
+                <td class="text-center">
+                    {% if producto.bajo_stock %}
+                    <span class="badge badge-cyber badge-cyber-red">Bajo Stock</span>
+                    {% else %}
+                    <span class="badge badge-cyber badge-cyber-green">Óptimo</span>
+                    {% endif %}
+                </td>
+                <td class="text-end">
+                    <div class="d-inline-flex gap-2">
+                        <a href="{% url 'editar_producto' producto.id %}" class="btn btn-cyber btn-cyber-cyan btn-sm py-1 px-2" title="Editar Producto">
+                            <i class="bi bi-pencil-fill"></i>
+                        </a>
+                        <a href="{% url 'eliminar_producto' producto.id %}" class="btn btn-cyber btn-cyber-red btn-sm py-1 px-2" title="Eliminar Producto">
+                            <i class="bi bi-trash-fill"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" class="text-center py-5 text-secondary">
+                    <i class="bi bi-slash-circle fs-2 mb-2 d-block text-muted"></i>
+                    No se encontraron productos registrados.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

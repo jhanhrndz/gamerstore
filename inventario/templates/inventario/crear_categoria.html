@@ -1,0 +1,130 @@
+{% extends 'inventario/base.html' %}
+
+{% block title %}GamerStore - Crear Categoría{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-md-10">
+        
+        <div class="mb-4">
+            <a href="{% url 'lista_categorias' %}" class="text-info text-decoration-none d-inline-flex align-items-center gap-1">
+                <i class="bi bi-arrow-left"></i> Volver a categorías
+            </a>
+        </div>
+
+        <div class="cyber-card glow-cyan">
+            <h3 class="text-white border-bottom border-secondary border-opacity-25 pb-3 mb-4">
+                <i class="bi bi-tags-fill text-info me-2"></i>{{ titulo|default:"Crear Categoría" }}
+            </h3>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-cyber-danger">
+                        {% for error in form.non_field_errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="row">
+                    {% for field in form %}
+                        <div class="col-12 mb-3">
+                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            
+                            {% if field.name == 'icono' %}
+                                <div class="icon-selector-grid">
+                                    <button type="button" class="icon-select-btn" data-icon="bi-grid" title="General"><i class="bi bi-grid"></i></button>
+                                    <button type="button" class="icon-select-btn" data-icon="bi-controller" title="Control Gamepad"><i class="bi bi-controller"></i></button>
+                                    <button type="button" class="icon-select-btn" data-icon="bi-headset" title="Audífonos"><i class="bi bi-headset"></i></button>
+                                    <button type="button" class="icon-select-btn" data-icon="bi-mouse" title="Mouse"><i class="bi bi-mouse"></i></button>
+                                    <button type="button" class="icon-select-btn" data-icon="bi-keyboard" title="Teclado"><i class="bi bi-keyboard"></i></button>
+                                    <button type="button" class="icon-select-btn" data-icon="bi-cpu" title="Procesador / Componentes"><i class="bi bi-cpu"></i></button>
+                                    <button type="button" class="icon-select-btn" data-icon="bi-pc-display" title="PC Gamer"><i class="bi bi-pc-display"></i></button>
+                                    <button type="button" class="icon-select-btn" data-icon="bi-laptop" title="Laptop Gamer"><i class="bi bi-laptop"></i></button>
+                                    <button type="button" class="icon-select-btn" data-icon="bi-joystick" title="Retro Joystick"><i class="bi bi-joystick"></i></button>
+                                    <button type="button" class="icon-select-btn" data-icon="bi-disc" title="Juegos / Discos"><i class="bi bi-disc"></i></button>
+                                    <button type="button" class="icon-select-btn" data-icon="bi-speaker" title="Sonido / Parlantes"><i class="bi bi-speaker"></i></button>
+                                    <button type="button" class="icon-select-btn" data-icon="bi-lightning-charge" title="Energía / Fuentes"><i class="bi bi-lightning-charge"></i></button>
+                                    <button type="button" class="icon-select-btn" data-icon="bi-fan" title="Enfriamiento / Ventilador"><i class="bi bi-fan"></i></button>
+                                    <button type="button" class="icon-select-btn" data-icon="bi-plug" title="Cables y Adaptadores"><i class="bi bi-plug"></i></button>
+                                    <button type="button" class="icon-select-btn" data-icon="bi-router" title="Red / Wi-Fi"><i class="bi bi-router"></i></button>
+                                    <button type="button" class="icon-select-btn" data-icon="bi-headset-vr" title="Realidad Virtual"><i class="bi bi-headset-vr"></i></button>
+                                    <button type="button" class="icon-select-btn" data-icon="bi-star-fill" title="Destacados / Coleccionables"><i class="bi bi-star-fill"></i></button>
+                                </div>
+                                <small class="form-text text-secondary d-block mt-2" style="font-size: 0.8rem;">
+                                    Selecciona un icono visual para representar la categoría.
+                                </small>
+                            {% endif %}
+                            
+                            {% if field.help_text and field.name != 'icono' %}
+                                <small class="form-text text-secondary d-block mt-1" style="font-size: 0.8rem;">
+                                    {{ field.help_text }}
+                                </small>
+                            {% endif %}
+                            
+                            {% for error in field.errors %}
+                                <div class="text-danger mt-1" style="font-size: 0.85rem;">
+                                    <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top border-secondary border-opacity-25">
+                    <a href="{% url 'lista_categorias' %}" class="btn btn-cyber btn-cyber-secondary">
+                        Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-cyber btn-cyber-green">
+                        <i class="bi bi-check-lg me-1"></i> Guardar Categoría
+                    </button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const hiddenInput = document.getElementById('icono-hidden');
+    const iconButtons = document.querySelectorAll('.icon-select-btn');
+    
+    // Set initial active state based on hidden input's current value
+    const currentValue = hiddenInput.value;
+    if (currentValue) {
+        iconButtons.forEach(btn => {
+            if (btn.getAttribute('data-icon') === currentValue) {
+                btn.classList.add('active');
+            }
+        });
+    } else {
+        // Default to bi-grid if empty
+        const defaultIcon = 'bi-grid';
+        hiddenInput.value = defaultIcon;
+        iconButtons.forEach(btn => {
+            if (btn.getAttribute('data-icon') === defaultIcon) {
+                btn.classList.add('active');
+            }
+        });
+    }
+    
+    // Add click event listener to each button
+    iconButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            // Remove active class from all buttons
+            iconButtons.forEach(b => b.classList.remove('active'));
+            // Add active class to clicked button
+            this.classList.add('active');
+            // Update hidden input value
+            hiddenInput.value = this.getAttribute('data-icon');
+        });
+    });
+});
+</script>
+{% endblock %}

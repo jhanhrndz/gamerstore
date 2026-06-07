@@ -1,0 +1,34 @@
+{% extends 'inventario/base.html' %}
+
+{% block title %}GamerStore - Eliminar Proveedor{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-sm-10">
+
+        <div class="cyber-card glow-red text-center mt-5 py-4">
+            <div class="text-danger mb-3">
+                <i class="bi bi-exclamation-triangle-fill" style="font-size: 3rem; animation: pulse 1.5s infinite;"></i>
+            </div>
+
+            <h3 class="text-white mb-2">¿Confirmar Eliminación?</h3>
+            <p class="text-secondary px-3">
+                Estás a punto de eliminar permanentemente al proveedor
+                <strong class="text-white">"{{ proveedor.nombre }}"</strong>.
+                Esta acción no se puede deshacer.
+            </p>
+
+            <form method="POST" class="mt-4 pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-center gap-2">
+                {% csrf_token %}
+                <a href="{% url 'lista_proveedores' %}" class="btn btn-cyber btn-cyber-secondary">
+                    Cancelar
+                </a>
+                <button type="submit" class="btn btn-cyber btn-cyber-red">
+                    <i class="bi bi-trash-fill me-1"></i> Sí, Eliminar
+                </button>
+            </form>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

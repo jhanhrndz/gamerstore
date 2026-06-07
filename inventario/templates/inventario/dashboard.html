@@ -1,0 +1,199 @@
+{% extends 'inventario/base.html' %}
+
+{% block title %}GamerStore - Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1 text-white">Panel de Comando</h2>
+        <p class="text-secondary mb-0">Métricas principales y estado del inventario en tiempo real.</p>
+    </div>
+    <div>
+        <a href="{% url 'registrar_movimiento' %}" class="btn btn-cyber btn-cyber-cyan me-2">
+            <i class="bi bi-plus-lg me-1"></i> Registrar Movimiento
+        </a>
+        <a href="{% url 'crear_producto' %}" class="btn btn-cyber btn-cyber-green">
+            <i class="bi bi-box-seam-fill me-1"></i> Nuevo Producto
+        </a>
+    </div>
+</div>
+
+<!-- Stats Grid -->
+<div class="stats-grid">
+    <!-- Stat 1: Total Productos -->
+    <div class="cyber-card glow-cyan">
+        <i class="bi bi-box-seam stat-icon"></i>
+        <div class="stat-label">Total Productos</div>
+        <div class="stat-val text-info">{{ total_productos }}</div>
+    </div>
+    
+    <!-- Stat 2: Total Categorías -->
+    <div class="cyber-card glow-cyan">
+        <i class="bi bi-tags stat-icon"></i>
+        <div class="stat-label">Categorías</div>
+        <div class="stat-val text-info">{{ total_categorias }}</div>
+    </div>
+    
+    <!-- Stat 3: Valor Total Inventario -->
+    <div class="cyber-card glow-green">
+        <i class="bi bi-cash-stack stat-icon"></i>
+        <div class="stat-label">Valor del Inventario</div>
+        <div class="stat-val text-success">${{ total_valor }}</div>
+    </div>
+    
+    <!-- Stat 4: Alertas de Stock -->
+    <div class="cyber-card {% if total_bajo_stock > 0 %}glow-red{% else %}glow-cyan{% endif %}">
+        <i class="bi bi-exclamation-triangle stat-icon"></i>
+        <div class="stat-label">Bajo Inventario</div>
+        <div class="stat-val {% if total_bajo_stock > 0 %}text-danger{% else %}text-secondary{% endif %}">
+            {{ total_bajo_stock }}
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Left Column: Alertas de Bajo Stock -->
+    <div class="col-xl-6 col-lg-12">
+        <div class="cyber-card">
+            <h3 class="h5 text-white mb-3 d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-bell-fill text-danger me-2"></i>Alertas de Reposición</span>
+                <span class="badge bg-danger">{{ total_bajo_stock }}</span>
+            </h3>
+            
+            <div class="scroll-panel">
+                {% if productos_bajo_stock %}
+                <table class="cyber-table">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Categoría</th>
+                            <th>Stock</th>
+                            <th>Mínimo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for prod in productos_bajo_stock %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'editar_producto' prod.id %}" class="text-info text-decoration-none fw-bold">
+                                    {{ prod.nombre }}
+                                </a>
+                            </td>
+                            <td>
+                                <span class="badge badge-cyber badge-cyber-cyan">
+                                    {% if prod.categoria.icono %}<i class="bi {{ prod.categoria.icono }} me-1"></i>{% endif %}{{ prod.categoria.nombre }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge badge-cyber badge-cyber-red">{{ prod.stock }}</span>
+                            </td>
+                            <td>
+                                <span class="text-secondary">{{ prod.stock_minimo }}</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="text-center py-4 text-secondary">
+                    <i class="bi bi-check-circle text-success fs-1 mb-2 d-block"></i>
+                    No hay productos con bajo stock. ¡Inventario óptimo!
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Actividad Reciente (Movimientos) -->
+    <div class="col-xl-6 col-lg-12">
+        <div class="cyber-card">
+            <h3 class="h5 text-white mb-3">
+                <i class="bi bi-clock-history text-cyan me-2"></i>Actividad Reciente
+            </h3>
+            
+            <div class="scroll-panel">
+                {% if movimientos_recientes %}
+                <table class="cyber-table">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Producto</th>
+                            <th>Tipo</th>
+                            <th>Cant.</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for mov in movimientos_recientes %}
+                        <tr>
+                            <td class="text-secondary" style="font-size: 0.85rem;">
+                                {{ mov.fecha|date:"d M, H:i" }}
+                            </td>
+                            <td>
+                                <span class="fw-bold">{{ mov.producto.nombre }}</span>
+                            </td>
+                            <td>
+                                {% if mov.tipo == 'ENTRADA' %}
+                                <span class="badge badge-cyber badge-cyber-green">
+                                    <i class="bi bi-arrow-up-right me-1"></i>Entrada
+                                </span>
+                                {% else %}
+                                <span class="badge badge-cyber badge-cyber-orange">
+                                    <i class="bi bi-arrow-down-left me-1"></i>Salida
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="fw-bold {% if mov.tipo == 'ENTRADA' %}text-success{% else %}text-warning{% endif %}">
+                                    {{ mov.cantidad }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="text-center py-4 text-secondary">
+                    <i class="bi bi-activity fs-1 mb-2 d-block"></i>
+                    No se han registrado movimientos de inventario todavía.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Row: Categorías Breakdown -->
+<div class="row mt-2">
+    <div class="col-12">
+        <div class="cyber-card">
+            <h3 class="h5 text-white mb-4">
+                <i class="bi bi-pie-chart-fill text-info me-2"></i>Distribución de Artículos por Categoría
+            </h3>
+            <div class="row">
+                {% for cat in categorias_breakdown %}
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <div class="p-3 rounded border border-secondary border-opacity-10 bg-opacity-25" style="background-color: #080c16;">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-info fw-bold">
+                                {% if cat.icono %}<i class="bi {{ cat.icono }} me-2"></i>{% endif %}{{ cat.nombre }}
+                            </span>
+                            <span class="text-secondary" style="font-size: 0.85rem;">
+                                {{ cat.num_productos }} Prod. / {{ cat.stock_total|default:0 }} Unidades
+                            </span>
+                        </div>
+                        <div class="progress progress-cyber">
+                            <!-- Calculamos ancho en base al total de productos de forma simple -->
+                            <div class="progress-bar progress-bar-cyber" role="progressbar" style="width: {% if total_productos > 0 %}{{ cat.num_productos|add:0|stringformat:"d" }}0%{% else %}0%{% endif %}" aria-valuenow="{{ cat.num_productos }}" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center text-secondary py-3">
+                    No hay categorías registradas.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

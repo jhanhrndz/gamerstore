@@ -1,0 +1,78 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}GamerStore - Inventario{% endblock %}</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <!-- Custom Cyberpunk Stylesheet -->
+    <link rel="stylesheet" href="{% static 'inventario/css/style.css' %}">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <a href="{% url 'dashboard' %}" class="brand">
+                <i class="bi bi-controller"></i>
+                <span class="brand-font">GamerStore</span>
+            </a>
+            
+            <ul class="sidebar-menu">
+                <li class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                    <a href="{% url 'dashboard' %}">
+                        <i class="bi bi-grid-1x2-fill"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="{% if request.resolver_match.url_name == 'lista_productos' or request.resolver_match.url_name == 'crear_producto' or request.resolver_match.url_name == 'editar_producto' or request.resolver_match.url_name == 'eliminar_producto' %}active{% endif %}">
+                    <a href="{% url 'lista_productos' %}">
+                        <i class="bi bi-box-seam-fill"></i>
+                        <span>Productos</span>
+                    </a>
+                </li>
+                <li class="{% if request.resolver_match.url_name == 'lista_categorias' or request.resolver_match.url_name == 'crear_categoria' or request.resolver_match.url_name == 'editar_categoria' or request.resolver_match.url_name == 'eliminar_categoria' %}active{% endif %}">
+                    <a href="{% url 'lista_categorias' %}">
+                        <i class="bi bi-tags-fill"></i>
+                        <span>Categorías</span>
+                    </a>
+                </li>
+                <li class="{% if request.resolver_match.url_name == 'lista_movimientos' or request.resolver_match.url_name == 'registrar_movimiento' or request.resolver_match.url_name == 'editar_movimiento' or request.resolver_match.url_name == 'eliminar_movimiento' %}active{% endif %}">
+                    <a href="{% url 'lista_movimientos' %}">
+                        <i class="bi bi-arrow-down-up"></i>
+                        <span>Movimientos</span>
+                    </a>
+                </li>
+                <li class="{% if request.resolver_match.url_name == 'lista_proveedores' or request.resolver_match.url_name == 'crear_proveedor' or request.resolver_match.url_name == 'editar_proveedor' or request.resolver_match.url_name == 'eliminar_proveedor' %}active{% endif %}">
+                    <a href="{% url 'lista_proveedores' %}">
+                        <i class="bi bi-truck"></i>
+                        <span>Proveedores</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content Wrapper -->
+        <main class="main-content">
+            <!-- Alert Messages -->
+            {% include 'inventario/includes/messages.html' %}
+
+
+            {% block content %}
+            {% endblock %}
+        </main>
+    </div>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,72 @@
+{% extends 'inventario/base.html' %}
+
+{% block title %}GamerStore - Editar Movimiento{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-md-10">
+
+        <div class="mb-4">
+            <a href="{% url 'lista_movimientos' %}" class="text-info text-decoration-none d-inline-flex align-items-center gap-1">
+                <i class="bi bi-arrow-left"></i> Volver al historial
+            </a>
+        </div>
+
+        <div class="cyber-card glow-cyan">
+            <h3 class="text-white border-bottom border-secondary border-opacity-25 pb-3 mb-4">
+                <i class="bi bi-pencil-square text-info me-2"></i>{{ titulo|default:"Editar Movimiento" }}
+            </h3>
+
+            <div class="alert alert-cyber-info mb-4" style="background: rgba(0, 240, 255, 0.1); border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 8px; padding: 1rem;">
+                <i class="bi bi-info-circle-fill me-2"></i>
+                <strong>Producto:</strong> {{ producto.nombre }} (Stock actual: {{ producto.stock }} uds.)
+                <br>
+                <small>Al editar este movimiento, el stock del producto se reajustará automáticamente revirtiendo el efecto original y aplicando el nuevo.</small>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-cyber-danger">
+                        {% for error in form.non_field_errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="row">
+                    {% for field in form %}
+                        <div class="col-12 mb-3">
+                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+
+                            {% if field.help_text %}
+                                <small class="form-text text-secondary d-block mt-1" style="font-size: 0.8rem;">
+                                    {{ field.help_text }}
+                                </small>
+                            {% endif %}
+
+                            {% for error in field.errors %}
+                                <div class="text-danger mt-1" style="font-size: 0.85rem;">
+                                    <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top border-secondary border-opacity-25">
+                    <a href="{% url 'lista_movimientos' %}" class="btn btn-cyber btn-cyber-secondary">
+                        Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-cyber btn-cyber-cyan">
+                        <i class="bi bi-save me-1"></i> Guardar Cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
